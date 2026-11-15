@@ -5,6 +5,7 @@ import FunnelFooter from "@/components/funnel/FunnelFooter";
 import { categoriesPubliques } from "@/lib/idees-seo";
 import { countIdeas } from "@/lib/ideas";
 import { APP_NAME, APP_URL } from "@/lib/config";
+import { ogFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,7 @@ const TITRE = "Idées d'e-books à vendre sur Etsy, par thème";
 const DESC = "Plus de 500 idées d'e-books adaptées à Etsy, classées en 31 thèmes (sport, cuisine, parentalité, budget, IA…), avec demande, concurrence et prix conseillé.";
 const URL = `${APP_URL}/idees?lang=fr`;
 
-export const metadata: Metadata = { title: TITRE, description: DESC, openGraph: { title: TITRE, description: DESC, type: "website", locale: "fr_FR" } };
+export const metadata: Metadata = { title: TITRE, description: DESC, openGraph: ogFor("/idees", "fr", { title: TITRE, description: DESC }) };
 
 // Hub des thèmes (en français : la base d'idées est écrite en français)
 export default async function Idees() {

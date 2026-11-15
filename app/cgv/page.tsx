@@ -5,7 +5,7 @@ import { ALL_PLANS, APP_NAME, APP_URL, eur } from "@/lib/config";
 import { offeredPlans } from "@/lib/stripe";
 import { fill, legal } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Conditions générales de vente" };
+export const metadata: Metadata = { title: "Conditions générales de vente", description: "Conditions générales de vente et d'utilisation de Movacash : offres et prix, résiliation, droit de rétractation, absence de garantie de revenus." };
 
 export const dynamic = "force-dynamic";
 

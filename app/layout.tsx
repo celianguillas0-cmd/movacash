@@ -6,7 +6,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { relancesSiBesoin } from "@/lib/relances";
 import { getDict, getLocale, getT } from "@/lib/i18n/server";
-import { alternates } from "@/lib/seo";
+import { alternates, ogFor } from "@/lib/seo";
 import { I18nProvider } from "@/lib/i18n/client";
 import { Analytics } from "@vercel/analytics/next";
 import Consent from "@/components/Consent";
@@ -16,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const path = (await headers()).get("x-mc-path") || "/";
   const title = `${APP_NAME} — ${t("Crée et vends tes e-books sur Etsy avec l'IA")}`;
-  const description = t("Trouve une idée d'e-book adaptée à Etsy, laisse l'IA l'écrire (40 à 60 pages, PDF prêt à vendre), puis récupère la fiche Etsy complète : titre, 13 tags, description et miniature. Sans engagement.");
+  // Moins de 160 caractères, pour ne pas être coupée dans les résultats de Google
+  const description = t("Trouve une idée d'e-book pour Etsy, l'IA l'écrit (PDF de 40 à 60 pages) et prépare ta fiche Etsy : titre, 13 tags, description, miniature.");
   const google = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
   const bing = process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION;
   return {
@@ -36,8 +37,9 @@ export async function generateMetadata(): Promise<Metadata> {
       ],
       apple: "/apple-touch-icon.png",
     },
-    openGraph: { type: "website", siteName: APP_NAME, title, description, url: path, locale: locale.replace("-", "_") },
-    twitter: { card: "summary_large_image", title, description },
+    // Titre et description de l'accueil seulement : les autres pages donnent les leurs (sinon l'aperçu reprend leur <title>)
+    openGraph: ogFor(path, locale, path === "/" ? { title, description } : {}),
+    twitter: { card: "summary_large_image", ...(path === "/" ? { title, description } : {}) },
   };
 }
 

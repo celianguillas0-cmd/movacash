@@ -5,17 +5,18 @@ import FunnelNav from "@/components/funnel/FunnelNav";
 import FunnelFooter from "@/components/funnel/FunnelFooter";
 import { getLocale } from "@/lib/i18n/server";
 import { getGuide } from "@/lib/guides";
-import { GUIDES, guideLang, guideText, guideUI } from "@/lib/guides-tr";
+import { GUIDES, guideLang, guideLocales, guideText, guideUI } from "@/lib/guides-tr";
 import { APP_NAME, APP_URL } from "@/lib/config";
-import { langUrl } from "@/lib/seo";
+import { langUrl, ogFor } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const g = getGuide((await params).slug);
   if (!g) return {};
-  const txt = guideText(g, guideLang(await getLocale(), g.slug));
-  return { title: txt.title, description: txt.description, openGraph: { title: txt.title, description: txt.description, type: "article", publishedTime: g.date, modifiedTime: g.date } };
+  const lang = guideLang(await getLocale(), g.slug);
+  const txt = guideText(g, lang);
+  return { title: txt.title, description: txt.description, openGraph: ogFor(`/guides/${g.slug}`, lang, { title: txt.title, description: txt.description, type: "article", publishedTime: g.date }) };
 }
 
 export default async function GuidePage({ params }: Props) {
@@ -79,7 +80,7 @@ export default async function GuidePage({ params }: Props) {
         </aside>
         <h2>{ui.autres}</h2>
         <ul>
-          {GUIDES.filter((o) => o.slug !== g.slug).map((o) => (
+          {GUIDES.filter((o) => o.slug !== g.slug && guideLocales(o.slug).includes(lang)).map((o) => (
             <li key={o.slug}><Link href={`/guides/${o.slug}?lang=${lang}`}>{guideText(o, lang).title}</Link></li>
           ))}
         </ul>

@@ -4,7 +4,7 @@ import { ConsentLink } from "@/components/Consent";
 import { APP_NAME } from "@/lib/config";
 import { fill, legal } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Politique de confidentialité" };
+export const metadata: Metadata = { title: "Politique de confidentialité", description: "Politique de confidentialité de Movacash : données collectées, finalités, durées de conservation, sous-traitants et exercice des droits (RGPD)." };
 
 export const dynamic = "force-dynamic";
 

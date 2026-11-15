@@ -6,6 +6,7 @@ import FunnelFooter from "@/components/funnel/FunnelFooter";
 import Bars from "@/components/funnel/Bars";
 import { categoriePublique, categoriesPubliques, INTROS } from "@/lib/idees-seo";
 import { APP_NAME, APP_URL } from "@/lib/config";
+import { ogFor } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await categoriePublique((await params).slug);
   if (!c) return {};
   const desc = `${c.n} idées d'e-books sur le thème ${c.name.toLowerCase()} à vendre sur Etsy, avec public cible, demande, concurrence et prix conseillé (${c.prixMin} à ${c.prixMax} €).`;
-  return { title: titre(c.name), description: desc, openGraph: { title: titre(c.name), description: desc, type: "article", locale: "fr_FR" } };
+  return { title: titre(c.name), description: desc, openGraph: ogFor(`/idees/${c.slug}`, "fr", { title: titre(c.name), description: desc }) };
 }
 
 // Un thème de la base : quelques idées en clair (les plus demandées), le reste se découvre avec le questionnaire.

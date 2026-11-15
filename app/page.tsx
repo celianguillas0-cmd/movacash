@@ -7,7 +7,8 @@ import TypedLead from "@/components/funnel/TypedLead";
 import { countIdeas, searchIdeas } from "@/lib/ideas";
 import { getT } from "@/lib/i18n/server";
 import { localizeIdeas } from "@/lib/ideas-i18n";
-import { APP_NAME, APP_URL, SUPPORT_EMAIL } from "@/lib/config";
+import { APP_NAME, APP_URL, SOCIAL_PROFILES, SUPPORT_EMAIL } from "@/lib/config";
+import { LOCALES } from "@/lib/i18n/locales";
 import { offeredPlans } from "@/lib/stripe";
 import { langUrl } from "@/lib/seo";
 import { GUIDES, guideLang, guideText } from "@/lib/guides-tr";
@@ -20,7 +21,7 @@ export default async function Home() {
     [t("Est-ce que je vais vraiment gagner de l'argent ?"), t("Personne ne peut te le garantir, et nous non plus. Ce qui met les chances de ton côté : un sujet précis, une fiche soignée et de la régularité. Les premières ventes peuvent prendre du temps, ou ne pas venir.")],
     [t("Etsy accepte les e-books créés avec l'IA ?"), t("Oui, à condition de l'indiquer dans la description de l'annonce. Movacash ajoute cette mention automatiquement dans la fiche et dans le PDF.")],
     [t("Si tout le monde utilise les mêmes idées, ça ne marche plus ?"), t("Chaque e-book est rédigé à partir de tes choix (public, ton, consignes). Deux personnes sur le même sujet obtiennent deux livres différents. Comme partout sur Etsy, l'exécution compte plus que l'idée.")],
-    [t("Je ne sais pas écrire. C'est un problème ?"), t("Non. L'IA écrit tout pour toi : le plan, les chapitres et les exemples. Un chapitre ne te plaît pas ? Tu le régénères en un clic.")],
+    [t("Je ne sais pas écrire. C'est un problème ?"), t("Non. L'IA écrit tout pour toi : le plan, les chapitres et les exemples. Ensuite, tu relis et tu modifies ce que tu veux directement dans l'éditeur.")],
     [t("À quoi servent les questions ?"), t("On regarde ton temps, ton niveau, ce que tu connais déjà et ton style, pour écarter ce qui ne te correspond pas et te proposer 3 idées réalistes, avec un plan de 30 jours.")],
     [t("Je peux arrêter quand je veux ?"), t("Oui, l'abonnement est sans engagement et se résilie depuis ton compte. Il reste actif jusqu'à la fin de la période payée. Il n'y a pas de remboursement d'une période entamée.")],
   ];
@@ -33,10 +34,17 @@ export default async function Home() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "Organization", "@id": `${APP_URL}/#org`, name: APP_NAME, url: APP_URL, logo: `${APP_URL}/icon-512.png`, email: SUPPORT_EMAIL },
+      {
+        "@type": "Organization", "@id": `${APP_URL}/#org`, name: APP_NAME, alternateName: "movacash.app", url: APP_URL, logo: `${APP_URL}/icon-512.png`, email: SUPPORT_EMAIL,
+        description: t("Movacash est une intelligence artificielle qui crée pour toi des e-books de qualité, prêts en quelques minutes. Tu en fais ce que tu veux."),
+        foundingDate: "2026", areaServed: "EU", knowsLanguage: LOCALES.map((l) => l.code),
+        contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SUPPORT_EMAIL, availableLanguage: ["fr", "en"] },
+        ...(SOCIAL_PROFILES.length ? { sameAs: SOCIAL_PROFILES } : {}),
+      },
       { "@type": "WebSite", "@id": `${APP_URL}/#site`, name: APP_NAME, url: APP_URL, inLanguage: locale, publisher: { "@id": `${APP_URL}/#org` } },
       {
         "@type": "SoftwareApplication",
+        "@id": `${APP_URL}/#app`,
         name: APP_NAME,
         url: langUrl("/", locale),
         applicationCategory: "BusinessApplication",
@@ -44,7 +52,8 @@ export default async function Home() {
         inLanguage: locale,
         description,
         publisher: { "@id": `${APP_URL}/#org` },
-        offers: offeredPlans().map((p) => ({ "@type": "Offer", name: p.name, price: p.priceEur.toFixed(2), priceCurrency: "EUR", url: langUrl("/tarifs", locale) })),
+        featureList: [t("Idées d'e-books adaptées à Etsy"), t("Rédaction de l'e-book par l'IA (40 à 60 pages)"), t("Export PDF A4, A5, US Letter"), t("Fiche Etsy : titre, 13 tags, description et miniature")],
+        offers: offeredPlans().map((p) => ({ "@type": "Offer", name: p.name, price: p.priceEur.toFixed(2), priceCurrency: "EUR", url: langUrl("/tarifs", locale), eligibleRegion: "EU" })),
       },
       { "@type": "FAQPage", inLanguage: locale, mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
     ],
@@ -88,7 +97,7 @@ export default async function Home() {
             {[
               [t("Choisis un sujet"), t("{total} idées classées par potentiel, concurrence et prix conseillé (nos estimations). Musculation, Vinted, vidéos IA, budget, chiots…", { total })],
               [t("Génère l'e-book"), t("Plan détaillé puis chapitres de 2 000 mots : méthodes, exemples, exercices, check-lists, plan d'action.")],
-              [t("Relis et personnalise"), t("Modifie chaque chapitre, régénère ce qui ne te plaît pas, choisis ta couverture.")],
+              [t("Relis et personnalise"), t("Modifie chaque chapitre dans l'éditeur, ajuste ta fiche Etsy et choisis ta couverture.")],
               [t("Publie sur Etsy"), t("PDF A4, A5 ou US Letter, titre, 13 tags, description et visuels de fiche. Tu fixes ton prix.")],
             ].map(([titre, d], i) => (
               <div className="step" key={titre}>

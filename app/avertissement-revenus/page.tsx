@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { getT } from "@/lib/i18n/server";
 import LegalPage from "@/components/LegalPage";
 import { APP_NAME } from "@/lib/config";
+import { ogFor } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
-  return { title: t("Avertissement sur les revenus") };
+  // Contenu en français (le français fait foi) : une seule version référencée
+  const description = "Movacash est un outil de création d'e-books : aucun revenu n'est garanti. Ce qui influence les ventes sur Etsy, et pourquoi beaucoup de boutiques vendent peu au début.";
+  return { title: t("Avertissement sur les revenus"), description, openGraph: ogFor("/avertissement-revenus", "fr", { title: "Avertissement sur les revenus", description }) };
 }
 
 export default function IncomeDisclaimer() {

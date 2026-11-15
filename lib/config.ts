@@ -84,6 +84,10 @@ export function getPlan(id: string | null | undefined): Plan | undefined {
   return ALL_PLANS.find((p) => p.id === id);
 }
 
+// Profils officiels de Movacash (TikTok, Instagram…) : déclarés à Google et aux IA comme « la même entité » que le site.
+// Ajouter ici l'adresse complète de chaque compte officiel, par exemple "https://www.tiktok.com/@movacash".
+export const SOCIAL_PROFILES: string[] = [];
+
 // Seuls ces comptes voient l'onglet Admin (thématiques proposées dans le sondage).
 export const ADMIN_EMAILS = ["celianguillas0@gmail.com", "contact.asgs29200@gmail.com"];
 export const isAdmin = (email?: string | null) => ADMIN_EMAILS.includes((email || "").trim().toLowerCase());

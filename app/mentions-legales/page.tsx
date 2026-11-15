@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 import { APP_NAME } from "@/lib/config";
 import { fill, legal } from "@/lib/legal";
 
-export const metadata: Metadata = { title: "Mentions légales" };
+export const metadata: Metadata = { title: "Mentions légales", description: "Mentions légales de Movacash : éditeur du site, hébergement, contact et médiation de la consommation." };
 
 export const dynamic = "force-dynamic";
 
