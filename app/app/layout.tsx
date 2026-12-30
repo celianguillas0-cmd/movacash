@@ -54,7 +54,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <aside className="at-menu">
           <WsNav admin={isAdmin(user.email)} />
           <div className="at-quota">
-            {live ? (
+            {usage.unlimited ? (
+              <><b>{usage.used}</b> {t("e-books ce mois-ci")} · accès admin illimité</>
+            ) : live ? (
               <>
                 <b>{usage.used} / {usage.limit}</b> {t("e-books ce mois-ci")}
                 <div className="at-quota-rail"><i style={{ width: `${Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100)}%` }} /></div>

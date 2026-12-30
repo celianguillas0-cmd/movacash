@@ -3,7 +3,7 @@ import { one, run } from "@/lib/db";
 import { fail, ok, withUser } from "@/lib/api";
 import { briefFromEbook, getEbook, outlineFromRows } from "@/lib/ebooks";
 import { generateEtsyKit } from "@/lib/generator";
-import { hasActiveSubscription } from "@/lib/subscription";
+import { hasAccess } from "@/lib/subscription";
 import { wordCount } from "@/lib/markdown";
 import { isFilmMode } from "@/lib/config";
 import { ATTENTE, pause } from "@/lib/film";
@@ -14,7 +14,7 @@ type Ctx = { params: Promise<{ id: string }> };
 export async function POST(_req: Request, { params }: Ctx) {
   const { id } = await params;
   return withUser(async (user) => {
-    if (!hasActiveSubscription(user)) return fail("Abonnement requis", 402);
+    if (!hasAccess(user)) return fail("Abonnement requis", 402);
     const data = await getEbook(Number(id), user.id);
     if (!data) return fail("Introuvable", 404);
     const words = data.chapters.reduce((n, c) => n + wordCount(c.content_md), 0);

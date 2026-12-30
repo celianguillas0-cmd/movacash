@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { batch } from "@/lib/db";
+import { deleteAccountData } from "@/lib/account";
 import { destroySession, getUserByEmail, verifyPassword } from "@/lib/auth";
 import { fail, ok, withUser } from "@/lib/api";
 import { stopSubscriptionNow } from "@/lib/stripe";
@@ -19,17 +19,7 @@ export async function DELETE(req: Request) {
       if (!(await verifyPassword(parsed.data.password, me.password_hash))) return fail("Mot de passe incorrect", 401);
     }
     await stopSubscriptionNow(user);
-    // Suppressions explicites : les clés étrangères ne sont pas forcément actives sur toutes les connexions Turso
-    const id = [user.id];
-    await batch([
-      { sql: "DELETE FROM chapters WHERE ebook_id IN (SELECT id FROM ebooks WHERE user_id = ?)", args: id },
-      { sql: "DELETE FROM ebooks WHERE user_id = ?", args: id },
-      { sql: "DELETE FROM favorites WHERE user_id = ?", args: id },
-      { sql: "DELETE FROM generations WHERE user_id = ?", args: id },
-      { sql: "DELETE FROM password_resets WHERE user_id = ?", args: id },
-      { sql: "UPDATE cancellations SET user_id = NULL WHERE user_id = ?", args: id },
-      { sql: "DELETE FROM users WHERE id = ?", args: id },
-    ]);
+    await deleteAccountData(user.id);
     await destroySession();
     return ok();
   });

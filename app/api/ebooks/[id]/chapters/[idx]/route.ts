@@ -3,7 +3,7 @@ import { one, run } from "@/lib/db";
 import { fail, ok, withUser } from "@/lib/api";
 import { briefFromEbook, getEbook, outlineFromRows, refreshStatus } from "@/lib/ebooks";
 import { generateChapter } from "@/lib/generator";
-import { hasActiveSubscription } from "@/lib/subscription";
+import { hasAccess } from "@/lib/subscription";
 import { isFilmMode } from "@/lib/config";
 import { ATTENTE, pause } from "@/lib/film";
 
@@ -14,7 +14,7 @@ type Ctx = { params: Promise<{ id: string; idx: string }> };
 export async function POST(_req: Request, { params }: Ctx) {
   const { id, idx } = await params;
   return withUser(async (user) => {
-    if (!hasActiveSubscription(user)) return fail("Abonnement requis", 402);
+    if (!hasAccess(user)) return fail("Abonnement requis", 402);
     const data = await getEbook(Number(id), user.id);
     if (!data) return fail("Introuvable", 404);
     const i = Number(idx);

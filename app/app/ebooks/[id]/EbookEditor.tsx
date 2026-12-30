@@ -32,6 +32,9 @@ export default function EbookEditor({ id, autostart }: { id: number; autostart: 
   const [running, setRunning] = useState(false);
   const [phase, setPhase] = useState<Phase>(null);
   const [photoTries, setPhotoTries] = useState(0);
+  // Admin : e-book d'un autre compte (lecture seule) et photos sans limite
+  const [proprio, setProprio] = useState<string | null>(null);
+  const [illimite, setIllimite] = useState(false);
   const [current, setCurrent] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [fini, setFini] = useState(false);
@@ -44,7 +47,9 @@ export default function EbookEditor({ id, autostart }: { id: number; autostart: 
     setEbook(d.ebook);
     setChapters(d.chapters);
     setPhotoTries(d.photoTries || 0);
-    return d as { ebook: Ebook; chapters: Chapter[]; photoTries: number };
+    setProprio(d.proprietaire || null);
+    setIllimite(Boolean(d.illimite));
+    return d as { ebook: Ebook; chapters: Chapter[]; photoTries: number; proprietaire?: string | null };
   }, [id]);
 
   const generateChapter = useCallback(
@@ -91,7 +96,7 @@ export default function EbookEditor({ id, autostart }: { id: number; autostart: 
 
   useEffect(() => {
     load().then((d) => {
-      if (d && autostart && !started.current && d.chapters.some((c) => c.status !== "done")) {
+      if (d && !d.proprietaire && autostart && !started.current && d.chapters.some((c) => c.status !== "done")) {
         started.current = true;
         generateAll(d.chapters);
       }
@@ -122,7 +127,7 @@ export default function EbookEditor({ id, autostart }: { id: number; autostart: 
             {ebook.is_demo ? " · " + t("contenu de démo") : ""}
           </p>
         </div>
-        <button
+        {!proprio && <button
           className="btn-danger"
           onClick={async () => {
             if (!window.confirm(t("Supprimer définitivement cet e-book ?"))) return;
@@ -131,13 +136,16 @@ export default function EbookEditor({ id, autostart }: { id: number; autostart: 
           }}
         >
           {t("Supprimer")}
-        </button>
+        </button>}
       </div>
+      {proprio && (
+        <p className="notice-warn mt-4">Vue admin : cet e-book appartient à <b>{proprio}</b>. Tu peux le lire et exporter son PDF, mais pas le modifier.</p>
+      )}
 
       {running && phase && (
         <Generation chapters={chapters} current={current} phase={phase} />
       )}
-      {!running && !ready && (
+      {!running && !ready && !proprio && (
         <div className="card mt-4">
           <p className="text-sm">{t("{n} chapitre(s) restant(s) à générer.", { n: chapters.length - done })}</p>
           <button className="btn-primary mt-3" onClick={() => generateAll(chapters)}>{t("Générer les chapitres restants")}</button>
@@ -169,7 +177,7 @@ export default function EbookEditor({ id, autostart }: { id: number; autostart: 
             <Miniature
               ebookId={ebook.id} title={ebook.title} subtitle={ebook.subtitle} language={ebook.language} chapters={chapters.length}
               pages={ebook.is_demo || words < 2000 ? Math.max(10, chapters.length * 5) : Math.max(10, Math.round(words / 380) + 3)}
-              initialStyle={cover.thumb} initialPalette={cover.thumbPalette} photoTries={photoTries}
+              initialStyle={cover.thumb} initialPalette={cover.thumbPalette} photoTries={photoTries} illimite={illimite}
               toc={chapters.map((c) => c.title.replace(/^(introduction|conclusion)\s*:\s*/i, ""))}
             />
           ) : <div className="card"><p className="text-sm">{t("La miniature se prépare une fois l'e-book rédigé.")}</p></div>

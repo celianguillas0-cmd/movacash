@@ -1,5 +1,5 @@
 import { one } from "./db";
-import { getPlan, PLANS, type Plan } from "./config";
+import { getPlan, isAdmin, isFilmMode, PLANS, type Plan } from "./config";
 import type { User } from "./auth";
 import { makeT, type T } from "./i18n/t";
 
@@ -18,6 +18,23 @@ export function hasActiveSubscription(user: User | null) {
   // Paiement en échec : Stripe retente pendant quelques jours, l'accès est conservé en attendant
   if (user.sub_status === "past_due") return end + 7 * DAY > now();
   return false;
+}
+
+// Admin en accès libre (réglage par défaut) : ni abonnement, ni quota, ni limite de photos.
+// Il retrouve les limites d'un client quand il choisit « Voir le site avec l'abonnement » dans Admin.
+export function adminIllimite(user: User | null) {
+  return Boolean(user && isAdmin(user.email) && !user.admin_simule);
+}
+
+// Admin en simulation (mode tournage) : e-books illimités, quel que soit l'abonnement simulé (aucun, Mini, Starter, Pro).
+// Rien n'est envoyé à l'API, donc aucun coût.
+export function adminSansLimite(user: User | null) {
+  return Boolean(user && (adminIllimite(user) || isFilmMode(user)));
+}
+
+// Accès aux outils de l'atelier : abonnement actif, ou admin en accès libre ou en simulation
+export function hasAccess(user: User | null) {
+  return hasActiveSubscription(user) || adminSansLimite(user);
 }
 
 export type SubState = "none" | "active" | "canceling" | "past_due" | "ended";
@@ -50,12 +67,14 @@ export async function getUsage(user: User) {
   const plan = quotaPlan(user);
   const r = await one<{ n: number }>("SELECT COUNT(*) AS n FROM generations WHERE user_id = ? AND created_at >= ?", [user.id, monthStart()]);
   const used = r?.n ?? 0;
+  if (adminIllimite(user)) return { used, limit: 0, remaining: Number.MAX_SAFE_INTEGER, resetsOn: nextMonthStart(), unlimited: true };
   // Limite fixée à la main dans l'onglet Admin, sinon celle de la formule
   const limit = hasActiveSubscription(user) ? user.quota_override ?? plan?.ebooksPerMonth ?? 0 : 0;
-  return { used, limit, remaining: Math.max(0, limit - used), resetsOn: nextMonthStart() };
+  return { used, limit, remaining: Math.max(0, limit - used), resetsOn: nextMonthStart(), unlimited: false };
 }
 
 export async function canCreateEbook(user: User, t: T = makeT({})): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (adminSansLimite(user)) return { ok: true };
   if (!hasActiveSubscription(user)) return { ok: false, reason: t("Un abonnement actif est nécessaire pour générer des e-books.") };
   const u = await getUsage(user);
   if (u.remaining <= 0) {

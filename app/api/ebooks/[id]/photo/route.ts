@@ -2,8 +2,8 @@ import { one, run } from "@/lib/db";
 import { fail, ok, withUser } from "@/lib/api";
 import { getEbook } from "@/lib/ebooks";
 import { imagenPhoto } from "@/lib/gemini";
-import { hasActiveSubscription } from "@/lib/subscription";
-import { isFilmMode, isGeminiConfigured } from "@/lib/config";
+import { adminSansLimite, hasAccess } from "@/lib/subscription";
+import { isAdmin, isFilmMode, isGeminiConfigured } from "@/lib/config";
 import { ATTENTE, pause } from "@/lib/film";
 
 export const maxDuration = 60;
@@ -16,7 +16,7 @@ type PhotoRow = { mime: string; data: string; tries: number };
 export async function GET(_req: Request, { params }: Ctx) {
   const { id } = await params;
   return withUser(async (user) => {
-    const data = await getEbook(Number(id), user.id);
+    const data = await getEbook(Number(id), user.id, isAdmin(user.email));
     if (!data) return fail("Introuvable", 404);
     const p = await one<PhotoRow>("SELECT mime, data, tries FROM ebook_photos WHERE ebook_id = ?", [data.ebook.id]);
     if (!p) return fail("Pas encore de photo", 404);
@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: Ctx) {
 export async function POST(_req: Request, { params }: Ctx) {
   const { id } = await params;
   return withUser(async (user) => {
-    if (!hasActiveSubscription(user)) return fail("Abonnement requis", 402);
+    if (!hasAccess(user)) return fail("Abonnement requis", 402);
     const data = await getEbook(Number(id), user.id);
     if (!data) return fail("Introuvable", 404);
     const prev = await one<PhotoRow>("SELECT tries FROM ebook_photos WHERE ebook_id = ?", [data.ebook.id]);
@@ -38,14 +38,14 @@ export async function POST(_req: Request, { params }: Ctx) {
       const src = isFilmMode(user) && data.ebook.film_source_id ? await one<PhotoRow>("SELECT mime, data, tries FROM ebook_photos WHERE ebook_id = ?", [data.ebook.film_source_id]) : null;
       if (src) {
         await run(
-          "INSERT INTO ebook_photos (ebook_id, mime, data, tries) VALUES (?, ?, ?, 1) ON CONFLICT (ebook_id) DO UPDATE SET tries = LEAST(ebook_photos.tries + 1, ?), created_at = unixepoch()",
-          [data.ebook.id, src.mime, src.data, MAX_TRIES]
+          "INSERT INTO ebook_photos (ebook_id, mime, data, tries) VALUES (?, ?, ?, 1) ON CONFLICT (ebook_id) DO UPDATE SET tries = ebook_photos.tries + 1, created_at = unixepoch()",
+          [data.ebook.id, src.mime, src.data]
         );
-        return ok({ photo: true, tries: Math.min((prev?.tries ?? 0) + 1, MAX_TRIES), max: MAX_TRIES });
+        return ok({ photo: true, tries: (prev?.tries ?? 0) + 1, max: 0 });
       }
       return ok({ photo: false, tries: prev?.tries ?? 0, max: MAX_TRIES });
     }
-    if (prev && prev.tries >= MAX_TRIES) return fail("Tu as déjà généré 3 photos pour cet e-book. Tu peux toujours changer de mise en page.", 429);
+    if (prev && prev.tries >= MAX_TRIES && !adminSansLimite(user)) return fail("Tu as déjà généré 3 photos pour cet e-book. Tu peux toujours changer de mise en page.", 429);
     const e = data.ebook;
     const prompt = [
       `Realistic editorial photograph that illustrates the subject of a guide titled "${e.title}" (topic: ${e.topic}).`,
@@ -58,6 +58,6 @@ export async function POST(_req: Request, { params }: Ctx) {
       "INSERT INTO ebook_photos (ebook_id, mime, data, tries) VALUES (?, ?, ?, 1) ON CONFLICT (ebook_id) DO UPDATE SET mime = excluded.mime, data = excluded.data, tries = ebook_photos.tries + 1, created_at = unixepoch()",
       [e.id, img.mime, img.b64]
     );
-    return ok({ photo: true, tries: (prev?.tries ?? 0) + 1, max: MAX_TRIES });
+    return ok({ photo: true, tries: (prev?.tries ?? 0) + 1, max: adminSansLimite(user) ? 0 : MAX_TRIES });
   });
 }

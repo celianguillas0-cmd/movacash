@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-type Vue = "aucun" | "mini" | "starter" | "pro" | "business";
+type Vue = "illimite" | "aucun" | "mini" | "starter" | "pro" | "business";
 interface Props { tournage: boolean; vue: Vue; payant: boolean; sujetsRejouables: string[] }
 
 // Réglages de test de l'admin : mode tournage ou réel, abonnement simulé, parcours client à rejouer.
@@ -60,19 +60,19 @@ export default function AdminTest(p: Props) {
       </div>
 
       <div>
-        <h2 className="text-lg font-bold text-slate-900">Voir le site avec l&apos;abonnement</h2>
-        {p.payant ? (
-          <p className="muted mt-1 text-sm">Ton compte a un vrai abonnement Stripe, il s&apos;applique tel quel.</p>
-        ) : (
-          <>
-            <p className="muted mt-1 text-sm">Sans payer : tu vois exactement ce que voit un client avec cette offre (quota, page Abonnement, accès à l&apos;atelier).</p>
-            <div className="mt-3 flex w-fit flex-wrap gap-1 rounded-full border border-slate-300 bg-slate-100 p-1">
-              {(["aucun", "mini", "starter", "pro"] as Vue[]).map((v) =>
-                seg(vue === v, v === "aucun" ? "Aucun abonnement" : v[0].toUpperCase() + v.slice(1), () => vue !== v && post("/api/admin/moi", { vue: v }).then((ok) => ok && setVue(v)))
-              )}
-            </div>
-          </>
-        )}
+        <h2 className="text-lg font-bold text-slate-900">Accès de ton compte</h2>
+        <p className="muted mt-1 text-sm">
+          {vue === "illimite"
+            ? <>Accès admin illimité : tout l&apos;atelier est ouvert sans abonnement, sans quota d&apos;e-books et sans limite de photos. En mode réel, chaque e-book coûte quand même environ 0,12 € d&apos;API.</>
+            : <>Tu vois exactement ce que voit un client avec cette offre (quota, page Abonnement, accès à l&apos;atelier), sans payer. Reviens sur « Illimité » quand tu as fini.</>}
+        </p>
+        <div className="mt-3 flex w-fit flex-wrap gap-1 rounded-full border border-slate-300 bg-slate-100 p-1">
+          {(p.payant ? (["illimite", "client"] as const) : (["illimite", "aucun", "mini", "starter", "pro"] as const)).map((v) =>
+            v === "client"
+              ? seg(vue !== "illimite", "Mon vrai abonnement", () => vue === "illimite" && post("/api/admin/moi", { vue: "reel" }).then((ok) => ok && setVue("aucun")))
+              : seg(vue === v, v === "illimite" ? "Illimité (admin)" : v === "aucun" ? "Comme un client sans abonnement" : `Comme un client ${v[0].toUpperCase() + v.slice(1)}`, () => vue !== v && post("/api/admin/moi", { vue: v }).then((ok) => ok && setVue(v)))
+          )}
+        </div>
       </div>
 
       <div>

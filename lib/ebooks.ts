@@ -70,8 +70,11 @@ export async function createEbook(userId: number, ideaId: number | null, brief: 
   return Number(res[res.length - 1].rows[0].id);
 }
 
-export async function getEbook(id: number, userId: number) {
-  const ebook = await one<EbookRow>("SELECT * FROM ebooks WHERE id = ? AND user_id = ?", [id, userId]);
+// toutLire : un admin peut ouvrir l'e-book de n'importe quel compte (lecture et export seulement)
+export async function getEbook(id: number, userId: number, toutLire = false) {
+  const ebook = toutLire
+    ? await one<EbookRow>("SELECT * FROM ebooks WHERE id = ?", [id])
+    : await one<EbookRow>("SELECT * FROM ebooks WHERE id = ? AND user_id = ?", [id, userId]);
   if (!ebook) return null;
   const chapters = await all<ChapterRow>("SELECT * FROM chapters WHERE ebook_id = ? ORDER BY idx", [id]);
   const photo = await one<{ tries: number }>("SELECT tries FROM ebook_photos WHERE ebook_id = ?", [id]);
