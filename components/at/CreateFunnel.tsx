@@ -190,7 +190,7 @@ export default function CreateFunnel({ idea, author, defaults }: { idea: Idea; a
       <header className="mf-head">
         <div className="at-wrap">
           <Link href="/app" className="at-brand mc-marque"><Marque /></Link>
-          <Link href="/app/mon-idee" className="mf-quitter">← {t("Retour à l'atelier")}</Link>
+          <Link href="/app/mon-idee" className="mf-quitter" aria-label={t("Retour à l'atelier")}>← <span>{t("Retour à l'atelier")}</span></Link>
         </div>
       </header>
       <div className="at-wrap">

@@ -432,3 +432,15 @@
 /* Menu des langues dans l'en-tête de l'atelier : les règles des boutons de l'en-tête (largeur max, couleur) ne s'appliquent pas à la liste */
 .at .at-head-liens .lang-liste button { max-width: none; overflow: visible; color: #d6d9df; font-size: 14px; white-space: normal; }
 .at .at-head-liens .lang-liste button[aria-selected="true"], .at .at-head-liens .lang-liste button:hover { color: #fff; }
+
+/* Questionnaire avant génération : « Movacash.app » en énorme, au centre de l'en-tête (30/12, demande d'Aurèle pour les vidéos) */
+.mf-head .at-wrap { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 132px; }
+.mf-head .at-wrap > .mc-marque { grid-column: 2; justify-self: center; }
+.mf-head .at-wrap > .mf-quitter { grid-column: 3; justify-self: end; }
+.mf .mf-head .mc-marque { font-size: 72px; gap: 16px; letter-spacing: -0.05em; }
+@media (max-width: 760px) {
+  .mf-head .at-wrap { height: 84px; grid-template-columns: 34px 1fr 34px; padding: 0 12px; }
+  .mf .mf-head .mc-marque { font-size: clamp(30px, 10vw, 44px); gap: 8px; }
+  .mf-head a.mf-quitter { font-size: 22px; }
+  .mf-head a.mf-quitter span { display: none; }
+}
