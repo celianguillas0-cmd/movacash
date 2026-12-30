@@ -1,5 +1,5 @@
 import { one } from "./db";
-import { getPlan, isAdmin, PLANS, type Plan } from "./config";
+import { getPlan, isAdmin, isFilmMode, PLANS, type Plan } from "./config";
 import type { User } from "./auth";
 import { makeT, type T } from "./i18n/t";
 
@@ -26,9 +26,15 @@ export function adminIllimite(user: User | null) {
   return Boolean(user && isAdmin(user.email) && !user.admin_simule);
 }
 
-// Accès aux outils de l'atelier : abonnement actif, ou admin en accès libre
+// Admin en simulation (mode tournage) : e-books illimités, quel que soit l'abonnement simulé (aucun, Mini, Starter, Pro).
+// Rien n'est envoyé à l'API, donc aucun coût.
+export function adminSansLimite(user: User | null) {
+  return Boolean(user && (adminIllimite(user) || isFilmMode(user)));
+}
+
+// Accès aux outils de l'atelier : abonnement actif, ou admin en accès libre ou en simulation
 export function hasAccess(user: User | null) {
-  return hasActiveSubscription(user) || adminIllimite(user);
+  return hasActiveSubscription(user) || adminSansLimite(user);
 }
 
 export type SubState = "none" | "active" | "canceling" | "past_due" | "ended";
@@ -68,7 +74,7 @@ export async function getUsage(user: User) {
 }
 
 export async function canCreateEbook(user: User, t: T = makeT({})): Promise<{ ok: true } | { ok: false; reason: string }> {
-  if (adminIllimite(user)) return { ok: true };
+  if (adminSansLimite(user)) return { ok: true };
   if (!hasActiveSubscription(user)) return { ok: false, reason: t("Un abonnement actif est nécessaire pour générer des e-books.") };
   const u = await getUsage(user);
   if (u.remaining <= 0) {

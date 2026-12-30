@@ -3,7 +3,7 @@ import { batch } from "@/lib/db";
 import { fail, ok, withUser } from "@/lib/api";
 import { getEbook } from "@/lib/ebooks";
 import { isAdmin } from "@/lib/config";
-import { adminIllimite } from "@/lib/subscription";
+import { adminSansLimite } from "@/lib/subscription";
 import { getUserById } from "@/lib/auth";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: Ctx) {
     if (!data) return fail("Introuvable", 404);
     // E-book d'un autre compte ouvert par un admin : lecture seule, avec le nom du propriétaire
     const autre = data.ebook.user_id !== user.id ? await getUserById(data.ebook.user_id) : null;
-    return ok({ ...data, illimite: adminIllimite(user), proprietaire: data.ebook.user_id !== user.id ? autre?.email || "un autre compte" : null });
+    return ok({ ...data, illimite: adminSansLimite(user), proprietaire: data.ebook.user_id !== user.id ? autre?.email || "un autre compte" : null });
   });
 }
 
