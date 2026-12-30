@@ -135,7 +135,7 @@ export default async function AdminPage() {
 
       <AdminTest
         tournage={!user.mode_reel}
-        vue={hasActiveSubscription(user) && user.is_demo_sub && user.plan ? (user.plan as PlanId) : hasActiveSubscription(user) ? "starter" : "aucun"}
+        vue={!user.admin_simule ? "illimite" : hasActiveSubscription(user) && user.is_demo_sub && user.plan ? (user.plan as PlanId) : hasActiveSubscription(user) ? "starter" : "aucun"}
         payant={Boolean(user.stripe_subscription_id && !user.is_demo_sub && hasActiveSubscription(user))}
         sujetsRejouables={rejouables.map((r) => r.topic)}
       />

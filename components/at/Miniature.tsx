@@ -20,6 +20,7 @@ interface Props {
   initialStyle?: ThumbStyle;
   initialPalette?: number;
   photoTries: number;
+  illimite?: boolean; // admin en accès libre : pas de limite de 3 photos
   toc: string[];
 }
 
@@ -77,7 +78,7 @@ export default function Miniature(p: Props) {
     a.click();
   }
 
-  const left = Math.max(0, 3 - tries);
+  const left = p.illimite ? Infinity : Math.max(0, 3 - tries);
 
   return (
     <div className="at-mini">
@@ -109,7 +110,7 @@ export default function Miniature(p: Props) {
         </div>
         <button type="button" className="at-btn" style={{ marginTop: 12 }} onClick={download}>{t("Télécharger la miniature")}</button>
         <button type="button" className="at-btn-sec" disabled={loading || left === 0} onClick={newPhoto}>
-          {loading ? t("Photo en cours…") : tries ? (left > 1 ? t("Nouvelle photo ({n} restantes)", { n: left }) : t("Nouvelle photo ({n} restante)", { n: left })) : t("Générer la photo")}
+          {loading ? t("Photo en cours…") : tries && p.illimite ? t("Nouvelle photo") : tries ? (left > 1 ? t("Nouvelle photo ({n} restantes)", { n: left }) : t("Nouvelle photo ({n} restante)", { n: left })) : t("Générer la photo")}
         </button>
         {error && <p className="at-gen-note" style={{ color: "#f0a3a3" }}>{error}</p>}
         {!photo && !loading && <p className="at-gen-note">{t("Sans photo, la miniature utilise un fond aux couleurs choisies.")}</p>}

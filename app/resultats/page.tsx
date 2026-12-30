@@ -7,7 +7,7 @@ import { getCurrentUser, getUserById } from "@/lib/auth";
 import { applySubscription, getStripe } from "@/lib/stripe";
 import { countIdeas, explainIdea, getIdeasByIds, terrainMatches, type QuizAnswers } from "@/lib/ideas";
 import { label } from "@/lib/quiz-questions";
-import { hasActiveSubscription } from "@/lib/subscription";
+import { hasAccess, hasActiveSubscription } from "@/lib/subscription";
 import { getT } from "@/lib/i18n/server";
 import { localizeIdeas } from "@/lib/ideas-i18n";
 import { tk, type T } from "@/lib/i18n/t";
@@ -50,7 +50,7 @@ export default async function Results({ searchParams }: { searchParams: Promise<
     quiz = JSON.parse(user.quiz_json || "{}");
   } catch {}
   const ideas = await localizeIdeas(await getIdeasByIds((quiz.ideaIds || []).map(Number).filter(Number.isFinite).slice(0, 3)), locale);
-  const unlocked = hasActiveSubscription(user);
+  const unlocked = hasAccess(user);
   const a: QuizAnswers = quiz.answers || {};
   const [terrain, total] = await Promise.all([terrainMatches(a), countIdeas()]);
   const name = user.name || a.name || "";

@@ -184,6 +184,7 @@ const COLUMNS: [table: string, column: string, def: string][] = [
   ["users", "understood_at", "INTEGER"], // case « J'ai compris ce qu'est Movacash » cochée juste avant le paiement (preuve en cas de litige)
   ["users", "understood_version", "TEXT"], // version du texte accepté (UNDERSTOOD_VERSION dans lib/legal.ts)
   ["users", "sans_mdp", "INTEGER NOT NULL DEFAULT 0"], // 1 = compte créé avec Google, aucun mot de passe choisi : suppression du compte possible sans mot de passe
+  ["users", "admin_simule", "INTEGER NOT NULL DEFAULT 0"], // admin : 0 = accès libre (sans abonnement ni quota), 1 = voit le site avec l'abonnement simulé choisi dans Admin
   ["ebooks", "film_source_id", "INTEGER"], // mode tournage : vrai e-book dont le contenu est rejoué, sans appel à l'API // fin de période annuelle pour laquelle le rappel de renouvellement (art. L215-1) a été envoyé
 ];
 

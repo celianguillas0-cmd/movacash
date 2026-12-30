@@ -49,6 +49,7 @@ export interface User {
   mode_reel: number;
   my_idea_id: number | null;
   banned: number;
+  admin_simule: number;
   quota_override: number | null;
   sans_mdp: number; // 1 = compte Google sans mot de passe choisi
 }
